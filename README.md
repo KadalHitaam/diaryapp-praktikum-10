@@ -174,9 +174,9 @@ Buka aplikasi melalui Expo Go dengan memindai QR code, atau pilih Android Emulat
         Halaman login menyediakan isian email dan password serta tautan menuju pendaftaran akun.
       </td>
       <td width="33%" align="center">
-        <img src="./ss2.jpeg" alt="Form pendaftaran akun terisi" width="100%">
-        <br><strong>ss2 — Pendaftaran terisi</strong><br>
-        Form pendaftaran memperlihatkan field nama, email, password, konfirmasi password, dan tombol daftar.
+        <img src="./ss2-redacted.jpeg" alt="Form pendaftaran akun dengan data disamarkan" width="100%">
+        <br><strong>ss2 — Pendaftaran terisi (data disamarkan)</strong><br>
+        Form pendaftaran memperlihatkan field nama, email, password, dan konfirmasi password dengan data akun disamarkan.
       </td>
       <td width="33%" align="center">
         <img src="./ss3.jpeg" alt="Form pendaftaran akun kosong" width="100%">
