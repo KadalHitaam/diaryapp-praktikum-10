@@ -1,0 +1,734 @@
+{
+  "info": {
+    "name": "Diary App 10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response health sesuai\", function () { pm.expect(pm.response.json()).to.eql({ status: \"ok\" }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Register Akun A (Budi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Budi\",\"email\":\"budi@example.com\",\"password\":\"Latihan123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Password hash tidak dikembalikan\", function () { var data = pm.response.json(); pm.expect(data.name).to.eql(\"Budi\"); pm.expect(data.email).to.eql(\"budi@example.com\"); pm.expect(data).not.to.have.property(\"password_hash\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Register Duplikat Akun A (Tes Negatif)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Budi\",\"email\":\"budi@example.com\",\"password\":\"Latihan123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Login Akun A Password Salah (Tes Negatif)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"budi@example.com\",\"password\":\"Salah123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Login Akun A (Budi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"budi@example.com\",\"password\":\"Latihan123!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Token Budi tersimpan\", function () { var data = pm.response.json(); pm.expect(data.token).to.be.a(\"string\").and.not.empty; pm.expect(data.user.email).to.eql(\"budi@example.com\"); pm.collectionVariables.set(\"tokenA\", data.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Get Profil /me Token A",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Profil Budi benar\", function () { var data = pm.response.json(); pm.expect(data.name).to.eql(\"Budi\"); pm.expect(data.email).to.eql(\"budi@example.com\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Get Profil /me Tanpa Token (Tes Negatif)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Get Profil /me Token Palsu (Tes Negatif)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}palsu",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Create Diary Akun A",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Belajar JWT\",\"diary_date\":\"2026-11-30\",\"body\":\"Catatan pribadi Budi.\",\"mood\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/diaries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"ID diary Budi tersimpan\", function () { var data = pm.response.json(); pm.expect(data.id).to.be.a(\"number\"); pm.expect(data.title).to.eql(\"Belajar JWT\"); pm.collectionVariables.set(\"ID_A\", String(data.id)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Get All Diaries Akun A",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Catatan Budi tampil\", function () { var diaries = pm.response.json(); var id = Number(pm.collectionVariables.get(\"ID_A\")); pm.expect(diaries).to.be.an(\"array\"); pm.expect(diaries.some(function (diary) { return Number(diary.id) === id && diary.title === \"Belajar JWT\"; })).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Get Detail Diary Akun A",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Detail sesuai ID_A\", function () { var data = pm.response.json(); pm.expect(Number(data.id)).to.eql(Number(pm.collectionVariables.get(\"ID_A\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Get All Diaries Tanpa Token (Tes Negatif)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Register Akun B (Siti)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Siti\",\"email\":\"siti@example.com\",\"password\":\"Latihan456!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Akun Siti terdaftar\", function () { var data = pm.response.json(); pm.expect(data.name).to.eql(\"Siti\"); pm.expect(data.email).to.eql(\"siti@example.com\"); pm.expect(data).not.to.have.property(\"password_hash\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Login Akun B (Siti)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"siti@example.com\",\"password\":\"Latihan456!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Token Siti tersimpan\", function () { var data = pm.response.json(); pm.expect(data.token).to.be.a(\"string\").and.not.empty; pm.expect(data.user.email).to.eql(\"siti@example.com\"); pm.collectionVariables.set(\"tokenB\", data.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Isolasi: Get All Diaries Token B",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Diary Budi tidak terlihat oleh Siti\", function () { var diaries = pm.response.json(); var idA = Number(pm.collectionVariables.get(\"ID_A\")); pm.expect(diaries).to.be.an(\"array\"); pm.expect(diaries.every(function (diary) { return Number(diary.id) !== idA; })).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Isolasi: Get Detail Diary A pakai Token B (Tes Negatif)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Isolasi: PUT Diary A pakai Token B (Tes Negatif)",
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Belajar JWT revisi\",\"diary_date\":\"2026-11-30\",\"body\":\"Catatan yang diperbarui.\",\"mood\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Isolasi: DELETE Diary A pakai Token B (Tes Negatif)",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenB}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Verifikasi Diary A Tidak Berubah (Token A)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Judul diary masih Belajar JWT\", function () { pm.expect(pm.response.json().title).to.eql(\"Belajar JWT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20. Update (PUT) Diary A pakai Token A",
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Belajar JWT revisi\",\"diary_date\":\"2026-11-30\",\"body\":\"Catatan yang diperbarui.\",\"mood\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Judul diary diperbarui\", function () { pm.expect(pm.response.json().title).to.eql(\"Belajar JWT revisi\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21. Delete Diary A pakai Token A",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/api/diaries/{{ID_A}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Diary terhapus\", function () { pm.expect(pm.response.json().message).to.eql(\"Diary dihapus\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22. Create Diary A Baru Setelah Delete",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenA}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Catatan Siap Uji Mobile\",\"diary_date\":\"2026-12-01\",\"body\":\"Catatan kedua Budi setelah pengujian CRUD.\",\"mood\":\"😊\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/diaries"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Diary baru tersimpan\", function () { var data = pm.response.json(); pm.expect(data.title).to.eql(\"Catatan Siap Uji Mobile\"); pm.expect(data.mood).to.eql(\"😊\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "ID_A",
+      "value": ""
+    }
+  ]
+}

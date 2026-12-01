@@ -1,0 +1,5 @@
+**/node_modules/
+**/.env
+**/.env.*
+**/.expo/
+/ss[1-7].jpeg
